@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PerformIQ — لوحة أداء الموظفين</title>
+<style>
+:root{
+  --bg: #F5F6FB;
+  --card: #FFFFFF;
+  --ink: #1E1B4B;
+  --muted: #6B7280;
+  --indigo: #4338CA;
+  --indigo-deep: #312E81;
+  --gold: #C99A2E;
+  --green: #16A34A;
+  --amber: #D97706;
+  --red: #DC2626;
+  --shadow: 0 4px 18px rgba(30,27,75,0.08);
+  --shadow-hover: 0 10px 28px rgba(30,27,75,0.14);
+}
+*{box-sizing:border-box;}
+body{ margin:0; background:var(--bg); color:var(--ink); font-family:'Tahoma','Segoe UI',Arial,sans-serif; min-height:100vh; }
+.wrap{ max-width:1260px; margin:0 auto; padding:32px 22px 50px; }
+
+header{ display:flex; justify-content:space-between; align-items:center; gap:20px; margin-bottom:28px; flex-wrap:wrap; }
+.brand{ display:flex; align-items:center; gap:14px; }
+.brand .logo{ width:46px; height:46px; border-radius:14px; background:linear-gradient(135deg,var(--indigo),var(--indigo-deep)); display:flex; align-items:center; justify-content:center; color:#fff; font-weight:800; font-size:18px; box-shadow:var(--shadow); }
+.brand h1{ margin:0; font-size:22px; font-weight:800; }
+.brand .sub{ color:var(--muted); font-size:12px; margin-top:2px; }
+.scan{ font-size:12px; color:var(--muted); text-align:left; direction:ltr; background:var(--card); padding:10px 16px; border-radius:12px; box-shadow:var(--shadow); }
+
+.stat-row{ display:grid; grid-template-columns:repeat(5,1fr); gap:14px; margin-bottom:22px; }
+@media(max-width:900px){ .stat-row{ grid-template-columns:repeat(2,1fr);} }
+.stat{ background:var(--card); border-radius:16px; padding:18px 20px; box-shadow:var(--shadow); cursor:pointer; transition:.18s; border:2px solid transparent; }
+.stat:hover{ box-shadow:var(--shadow-hover); transform:translateY(-3px); }
+.stat.active{ border-color:var(--indigo); }
+.stat .n{ font-size:26px; font-weight:800; }
+.stat .l{ font-size:11px; color:var(--muted); margin-top:4px; }
+
+.gauge-panel{ background:var(--card); border-radius:16px; padding:20px 24px; box-shadow:var(--shadow); margin-bottom:24px; display:flex; align-items:center; gap:24px; flex-wrap:wrap; }
+.gauge{ width:96px; height:96px; border-radius:50%; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+.gauge-inner{ width:74px; height:74px; border-radius:50%; background:var(--card); display:flex; align-items:center; justify-content:center; font-weight:800; font-size:18px; }
+.gauge-text{ flex:1; min-width:200px; }
+.gauge-text h3{ margin:0 0 4px; font-size:15px; }
+.gauge-text p{ margin:0; font-size:12px; color:var(--muted); }
+
+.controls{ display:flex; gap:10px; margin-bottom:18px; flex-wrap:wrap; align-items:center; }
+.search, .selectf{ background:var(--card); border:1px solid #E5E7EB; border-radius:12px; padding:11px 16px; font-size:13px; color:var(--ink); box-shadow:var(--shadow); }
+.search{ flex:1; min-width:220px; }
+.search:focus, .selectf:focus{ outline:none; border-color:var(--indigo); }
+.btn{ background:var(--indigo); color:#fff; border:none; border-radius:12px; padding:11px 18px; cursor:pointer; font-size:13px; font-weight:700; box-shadow:var(--shadow); }
+.btn:hover{ background:var(--indigo-deep); }
+.btn.ghost{ background:var(--card); color:var(--indigo); border:1px solid var(--indigo); box-shadow:none; }
+.btn.ghost:hover{ background:#EEF0FD; }
+.unsaved-badge{ display:none; background:#FEF3C7; color:#92400E; font-size:11px; font-weight:800; padding:8px 14px; border-radius:10px; align-items:center; gap:6px; }
+.unsaved-badge.show{ display:flex; }
+
+.add-form{ display:none; background:var(--card); border-radius:16px; padding:18px 20px; margin-bottom:18px; gap:14px; flex-wrap:wrap; box-shadow:var(--shadow); }
+.add-form.open{ display:flex; }
+.field{ display:flex; flex-direction:column; gap:4px; }
+.field label{ font-size:11px; font-weight:700; color:var(--indigo-deep); }
+.add-form input, .add-form select{ padding:9px 12px; border:1px solid #E5E7EB; border-radius:10px; font-size:13px; }
+.field.wide{ flex:1.5; min-width:180px; }
+.form-actions{ display:flex; gap:10px; align-items:flex-end; }
+
+.count-line{ color:var(--muted); font-size:12px; margin-bottom:12px; }
+
+.grid{ display:grid; grid-template-columns:repeat(auto-fill,minmax(280px,1fr)); gap:16px; }
+.emp-card{ background:var(--card); border-radius:18px; padding:18px; box-shadow:var(--shadow); transition:.18s; position:relative; }
+.emp-card:hover{ box-shadow:var(--shadow-hover); transform:translateY(-2px); }
+.emp-top{ display:flex; gap:12px; align-items:center; margin-bottom:14px; }
+.avatar{ width:48px; height:48px; border-radius:50%; background:linear-gradient(135deg,var(--indigo),#7C6FE0); color:#fff; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:16px; flex-shrink:0; }
+.name-input{ font-weight:800; font-size:14px; border:1px solid transparent; border-radius:6px; padding:2px 4px; width:100%; background:transparent; }
+.name-input:hover, .name-input:focus{ border-color:#E5E7EB; background:#FAFAFF; }
+.meta-inputs{ display:flex; gap:6px; margin-top:2px; }
+.meta-inputs input{ font-size:11px; color:var(--muted); border:1px solid transparent; border-radius:6px; padding:2px 4px; width:90px; background:transparent; }
+.meta-inputs input:hover, .meta-inputs input:focus{ border-color:#E5E7EB; background:#FAFAFF; }
+.kpi-edit-row{ display:flex; gap:8px; align-items:center; margin-bottom:6px; }
+.kpi-edit-row .mini-field{ display:flex; flex-direction:column; gap:2px; }
+.kpi-edit-row .mini-field label{ font-size:9px; color:var(--muted); font-weight:700; }
+.kpi-edit-row input{ width:60px; padding:4px 6px; border:1px solid #E5E7EB; border-radius:6px; font-size:12px; }
+.review-date-edit{ display:flex; align-items:center; gap:6px; margin-top:8px; }
+.review-date-edit label{ font-size:10px; color:var(--muted); }
+.review-date-edit input{ padding:3px 6px; border:1px solid #E5E7EB; border-radius:6px; font-size:11px; }
+.emp-body{ display:flex; align-items:center; gap:16px; }
+.donut{ width:64px; height:64px; border-radius:50%; flex-shrink:0; display:flex; align-items:center; justify-content:center; }
+.donut-inner{ width:48px; height:48px; border-radius:50%; background:var(--card); display:flex; align-items:center; justify-content:center; font-size:12px; font-weight:800; }
+.kpi-line{ font-size:12px; color:var(--muted); margin-bottom:4px; }
+.rating-badge{ display:inline-block; padding:3px 10px; border-radius:20px; font-size:11px; font-weight:700; margin-top:6px; }
+.review-date{ font-size:10px; color:var(--muted); margin-top:8px; }
+.comment-field{ width:100%; margin-top:10px; border:1px solid #E5E7EB; border-radius:8px; padding:6px 8px; font-size:11px; font-family:inherit; resize:none; }
+.card-actions{ display:flex; justify-content:space-between; align-items:center; margin-top:10px; }
+.rating-select{ font-size:11px; padding:4px 8px; border-radius:8px; border:1px solid #E5E7EB; }
+.del-btn{ background:none; border:none; color:var(--red); cursor:pointer; font-size:14px; }
+
+.signature{ margin-top:34px; padding-top:18px; border-top:1px solid #E5E7EB; text-align:center; font-size:12px; color:var(--indigo-deep); font-weight:700; }
+footer.note{ margin-top:8px; color:var(--muted); font-size:11px; text-align:center; }
+</style>
+<style>
+#exportHtmlBtn,#unsavedBadge{display:none!important}
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+</style>
+<script>
+(function(){
+  window.alert=function(m){var d=document.createElement('div');d.textContent=m;
+    d.style.cssText='position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#2f4a3a;color:#fff;padding:10px 18px;border-radius:8px;z-index:99999;font:14px system-ui,sans-serif;max-width:90%;text-align:center';
+    document.body.appendChild(d);setTimeout(function(){d.remove()},2600)};
+  window.armDel=function(b){
+    if(b.dataset.armed){return true}
+    var o=b.textContent;b.dataset.armed='1';b.textContent='تأكيد؟';
+    setTimeout(function(){b.textContent=o;delete b.dataset.armed},3000);return false};
+})();
+</script>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="brand">
+      <div class="logo">IQ</div>
+      <div>
+        <h1>PerformIQ</h1>
+        <div class="sub">لوحة أداء الموظفين ومؤشرات الأداء (KPIs) — بيانات تجريبية</div>
+      </div>
+    </div>
+    <div class="scan">آخر تحديث: <b id="today">2026-08-01</b> · عدد الموظفين: <b id="totalCount">0</b></div>
+  </header>
+
+  <div class="stat-row" id="stats"></div>
+
+  <div class="gauge-panel">
+    <div class="gauge" id="avgGauge"><div class="gauge-inner" id="avgGaugeText">0%</div></div>
+    <div class="gauge-text">
+      <h3>متوسط الأداء العام</h3>
+      <p id="avgGaugeDesc">يُحسب من نسبة الإنجاز الفعلي مقابل المستهدف لكل موظف</p>
+    </div>
+  </div>
+
+  <div class="controls">
+    <input class="search" id="search" placeholder="ابحث باسم الموظف أو القسم...">
+    <select class="selectf" id="deptFilter"><option value="">كل الأقسام</option></select>
+    <button class="btn" id="addBtn">+ إضافة موظف</button>
+    <button class="btn" id="exportHtmlBtn">⭳ تنزيل نسخة محدّثة</button>
+    <span class="unsaved-badge" id="unsavedBadge">⚠ لديك تعديلات غير محفوظة — اضغط "تنزيل نسخة محدّثة" قبل إغلاق الصفحة</span>
+    <button class="btn ghost" id="resetBtn">إعادة تعيين</button>
+  </div>
+
+  <div class="add-form" id="addForm">
+    <div class="field wide"><label>اسم الموظف *</label><input type="text" name="name"></div>
+    <div class="field"><label>القسم</label><input type="text" name="department"></div>
+    <div class="field"><label>المسمى الوظيفي</label><input type="text" name="position"></div>
+    <div class="field"><label>الهدف (المستهدف)</label><input type="number" name="kpi_target" value="100"></div>
+    <div class="field"><label>الفعلي (الإنجاز)</label><input type="number" name="kpi_actual" value="100"></div>
+    <div class="field"><label>تاريخ آخر مراجعة (يوم/شهر/سنة)</label><input type="date" name="last_review" value="2026-08-01"></div>
+    <div class="form-actions">
+      <button class="btn" id="saveNewBtn">حفظ</button>
+      <button class="btn ghost" id="cancelNewBtn">إلغاء</button>
+    </div>
+  </div>
+
+  <div class="count-line" id="countLine"></div>
+
+  <div class="grid" id="grid"></div>
+
+  <div class="signature">صمّمه: فهد الجهني © 2026 — Fahad Aljohani</div>
+  <footer class="note">تصميم تجريبي لعرض القدرة على بناء لوحات بيانات تفاعلية بأنماط بصرية مختلفة حسب طبيعة كل مشكلة.</footer>
+
+</div>
+
+<script>
+/*__DATA_START__*/let DATA = [{"id": 1, "name": "سارة العتيبي", "department": "خدمة العملاء", "position": "أخصائي", "kpi_target": 100, "kpi_actual": 90, "score": 90, "manual_rating": null, "last_review": "2026-05-15", "comment": ""}, {"id": 2, "name": "محمد القحطاني", "department": "تقنية المعلومات", "position": "أخصائي أول", "kpi_target": 100, "kpi_actual": 82, "score": 82, "manual_rating": null, "last_review": "2026-05-15", "comment": ""}, {"id": 3, "name": "نورة الدوسري", "department": "المبيعات", "position": "أخصائي", "kpi_target": 100, "kpi_actual": 95, "score": 95, "manual_rating": null, "last_review": "2026-07-10", "comment": ""}, {"id": 4, "name": "خالد الحربي", "department": "التسويق", "position": "أخصائي", "kpi_target": 100, "kpi_actual": 82, "score": 82, "manual_rating": null, "last_review": "2026-07-25", "comment": ""}, {"id": 5, "name": "ريم الشهري", "department": "الموارد البشرية", "position": "أخصائي", "kpi_target": 100, "kpi_actual": 75, "score": 75, "manual_rating": null, "last_review": "2026-06-01", "comment": ""}, {"id": 6, "name": "عبدالله المطيري", "department": "المبيعات", "position": "أخصائي أول", "kpi_target": 110, "kpi_actual": 80, "score": 73, "manual_rating": null, "last_review": "2026-07-25", "comment": ""}, {"id": 7, "name": "فهد الغامدي", "department": "التسويق", "position": "أخصائي", "kpi_target": 100, "kpi_actual": 75, "score": 75, "manual_rating": null, "last_review": "2026-07-25", "comment": ""}, {"id": 8, "name": "لمى العنزي", "department": "خدمة العملاء", "position": "مشرف", "kpi_target": 90, "kpi_actual": 90, "score": 100, "manual_rating": null, "last_review": "2026-07-25", "comment": ""}, {"id": 9, "name": "تركي السبيعي", "department": "تقنية المعلومات", "position": "أخصائي أول", "kpi_target": 80, "kpi_actual": 50, "score": 62, "manual_rating": null, "last_review": "2026-06-01", "comment": ""}, {"id": 10, "name": "هند الزهراني", "department": "الموارد البشرية", "position": "مشرف", "kpi_target": 80, "kpi_actual": 50, "score": 62, "manual_rating": null, "last_review": "2026-06-20", "comment": ""}, {"id": 11, "name": "ماجد العسيري", "department": "المالية", "position": "أخصائي", "kpi_target": 80, "kpi_actual": 92, "score": 115, "manual_rating": null, "last_review": "2026-07-25", "comment": ""}, {"id": 12, "name": "دانة القرني", "department": "التسويق", "position": "منسق", "kpi_target": 80, "kpi_actual": 50, "score": 62, "manual_rating": null, "last_review": "2026-07-25", "comment": ""}, {"id": 13, "name": "بندر الشمري", "department": "خدمة العملاء", "position": "أخصائي أول", "kpi_target": 100, "kpi_actual": 103, "score": 103, "manual_rating": null, "last_review": "2026-07-10", "comment": ""}, {"id": 14, "name": "أمل الرشيدي", "department": "التسويق", "position": "مشرف", "kpi_target": 100, "kpi_actual": 100, "score": 100, "manual_rating": null, "last_review": "2026-06-01", "comment": ""}, {"id": 15, "name": "سلطان البقمي", "department": "تقنية المعلومات", "position": "أخصائي أول", "kpi_target": 80, "kpi_actual": 50, "score": 62, "manual_rating": null, "last_review": "2026-07-10", "comment": ""}, {"id": 16, "name": "جواهر العصيمي", "department": "تقنية المعلومات", "position": "أخصائي أول", "kpi_target": 100, "kpi_actual": 108, "score": 108, "manual_rating": null, "last_review": "2026-05-15", "comment": ""}];/*__DATA_END__*/
+
+const RATING_META = {
+  'متفوق':      { color:'#16A34A', min:100 },
+  'ملتزم':      { color:'#D97706', min:80 },
+  'يحتاج دعم':  { color:'#DC2626', min:0 },
+};
+const RATING_ORDER = ['متفوق','ملتزم','يحتاج دعم'];
+
+let activeFilter = null;
+let hasUnsavedChanges = false;
+function markDirty(){
+  hasUnsavedChanges = true;
+  document.getElementById('unsavedBadge').classList.add('show');
+}
+function markSaved(){
+  hasUnsavedChanges = false;
+  document.getElementById('unsavedBadge').classList.remove('show');
+}
+window.addEventListener('beforeunload', e=>{
+  if(hasUnsavedChanges){ e.preventDefault(); e.returnValue = ''; }
+});
+let deptFilter = '';
+let searchTerm = '';
+
+function score(r){ return Math.round(r.kpi_actual / r.kpi_target * 100); }
+function ratingOf(r){
+  if(r.manual_rating) return r.manual_rating;
+  const s = score(r);
+  if(s>=100) return 'متفوق';
+  if(s>=80) return 'ملتزم';
+  return 'يحتاج دعم';
+}
+function initials(name){
+  const parts = name.trim().split(/\s+/);
+  return (parts[0]?.[0]||'') + (parts[1]?.[0]||'');
+}
+function conic(color, pct){
+  return `conic-gradient(${color} ${pct*3.6}deg, #E5E7EB 0deg)`;
+}
+
+function counts(){
+  const c = {}; RATING_ORDER.forEach(k=>c[k]=0);
+  DATA.forEach(r=> c[ratingOf(r)]++ );
+  return c;
+}
+
+function avgScore(){
+  if(!DATA.length) return 0;
+  return Math.round(DATA.reduce((s,r)=>s+score(r),0)/DATA.length);
+}
+
+function populateDeptFilter(){
+  const sel = document.getElementById('deptFilter');
+  const cur = sel.value;
+  const depts = [...new Set(DATA.map(r=>r.department).filter(Boolean))].sort();
+  sel.innerHTML = '<option value="">كل الأقسام</option>' + depts.map(d=>`<option value="${d}">${d}</option>`).join('');
+  sel.value = cur;
+}
+
+function renderStats(){
+  const c = counts();
+  const total = DATA.length;
+  document.getElementById('totalCount').textContent = total;
+  const el = document.getElementById('stats');
+  el.innerHTML = '';
+  const all = document.createElement('div');
+  all.className = 'stat' + (activeFilter===null?' active':'');
+  all.innerHTML = `<div class="n">${total}</div><div class="l">إجمالي الموظفين</div>`;
+  all.onclick = ()=>{ activeFilter=null; renderAll(); };
+  el.appendChild(all);
+  RATING_ORDER.forEach(k=>{
+    const meta = RATING_META[k];
+    const div = document.createElement('div');
+    div.className = 'stat' + (activeFilter===k?' active':'');
+    div.innerHTML = `<div class="n" style="color:${meta.color}">${c[k]}</div><div class="l">${k}</div>`;
+    div.onclick = ()=>{ activeFilter = (activeFilter===k?null:k); renderAll(); };
+    el.appendChild(div);
+  });
+  const avgDiv = document.createElement('div');
+  avgDiv.className = 'stat';
+  avgDiv.style.cursor = 'default';
+  avgDiv.innerHTML = `<div class="n" style="color:var(--indigo)">${avgScore()}%</div><div class="l">متوسط الأداء</div>`;
+  el.appendChild(avgDiv);
+}
+
+function renderGauge(){
+  const avg = avgScore();
+  const color = avg>=100 ? '#16A34A' : avg>=80 ? '#D97706' : '#DC2626';
+  document.getElementById('avgGauge').style.background = conic(color, Math.min(avg,100));
+  document.getElementById('avgGaugeText').textContent = avg+'%';
+  document.getElementById('avgGaugeText').style.color = color;
+}
+
+function matchesSearch(r, term){
+  if(!term) return true;
+  return (r.name+' '+r.department+' '+r.position).toLowerCase().includes(term.toLowerCase());
+}
+function escapeHtml(s){
+  if(!s) return '';
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+function renderGrid(){
+  const grid = document.getElementById('grid');
+  grid.innerHTML = '';
+  let rows = DATA.map(r=>({r, rating: ratingOf(r), sc: score(r)}));
+  if(activeFilter) rows = rows.filter(x=>x.rating===activeFilter);
+  if(deptFilter) rows = rows.filter(x=>x.r.department===deptFilter);
+  if(searchTerm) rows = rows.filter(x=>matchesSearch(x.r, searchTerm));
+
+  document.getElementById('countLine').textContent = `عرض ${rows.length} من ${DATA.length} موظف`;
+
+  rows.forEach(({r, rating, sc})=>{
+    const meta = RATING_META[rating];
+    const card = document.createElement('div');
+    card.className = 'emp-card';
+    const ratingOptions = RATING_ORDER.map(k=>`<option value="${k}" ${rating===k?'selected':''}>${k}</option>`).join('');
+    card.innerHTML = `
+      <div class="emp-top">
+        <div class="avatar">${initials(r.name)}</div>
+        <div style="flex:1">
+          <input class="name-input" data-id="${r.id}" data-field="name" value="${escapeHtml(r.name)}">
+          <div class="meta-inputs">
+            <input data-id="${r.id}" data-field="department" value="${escapeHtml(r.department)}" placeholder="القسم">
+            <input data-id="${r.id}" data-field="position" value="${escapeHtml(r.position)}" placeholder="المسمى الوظيفي">
+          </div>
+        </div>
+      </div>
+      <div class="emp-body">
+        <div class="donut" style="background:${conic(meta.color, Math.min(sc,100))}">
+          <div class="donut-inner" style="color:${meta.color}">${sc}%</div>
+        </div>
+        <div style="flex:1">
+          <div class="kpi-edit-row">
+            <div class="mini-field"><label>الهدف</label><input type="number" data-id="${r.id}" data-field="kpi_target" value="${r.kpi_target}"></div>
+            <div class="mini-field"><label>الفعلي</label><input type="number" data-id="${r.id}" data-field="kpi_actual" value="${r.kpi_actual}"></div>
+          </div>
+          <select class="rating-select" data-id="${r.id}" style="color:${meta.color}; border-color:${meta.color}">${ratingOptions}</select>
+          <div class="review-date-edit">
+            <label>آخر مراجعة (يوم/شهر/سنة):</label>
+            <input type="date" data-id="${r.id}" data-field="last_review" value="${r.last_review}">
+          </div>
+        </div>
+      </div>
+      <textarea class="comment-field" rows="2" data-id="${r.id}" placeholder="ملاحظات المدير...">${escapeHtml(r.comment)}</textarea>
+      <div class="card-actions">
+        <span></span>
+        <button class="del-btn" data-id="${r.id}" title="حذف">✕ حذف</button>
+      </div>
+    `;
+    grid.appendChild(card);
+  });
+
+  grid.querySelectorAll('[data-field]').forEach(input=>{
+    const evt = (input.type==='date' || input.type==='number') ? 'change' : 'blur';
+    input.addEventListener(evt, e=>{
+      const id = +e.target.dataset.id;
+      const field = e.target.dataset.field;
+      const row = DATA.find(x=>x.id===id);
+      row[field] = (input.type==='number') ? (+e.target.value || 0) : e.target.value.trim();
+      markDirty();
+      renderAll();
+    });
+  });
+
+  grid.querySelectorAll('.rating-select').forEach(sel=>{
+    sel.addEventListener('change', e=>{
+      const id = +e.target.dataset.id;
+      DATA.find(x=>x.id===id).manual_rating = e.target.value;
+      markDirty();
+      renderAll();
+    });
+  });
+  grid.querySelectorAll('.comment-field').forEach(field=>{
+    field.addEventListener('blur', e=>{
+      const id = +e.target.dataset.id;
+      DATA.find(x=>x.id===id).comment = e.target.value.trim();
+      markDirty();
+    });
+  });
+  grid.querySelectorAll('.del-btn').forEach(btn=>{
+    btn.addEventListener('click', e=>{
+      const id = +e.target.dataset.id;
+      if(armDel(e.target)){
+        DATA = DATA.filter(x=>x.id!==id);
+        markDirty();
+        renderAll();
+      }
+    });
+  });
+}
+
+function renderAll(){
+  populateDeptFilter();
+  renderStats();
+  renderGauge();
+  renderGrid();
+}
+
+document.getElementById('search').addEventListener('input', e=>{ searchTerm=e.target.value; renderGrid(); });
+document.getElementById('deptFilter').addEventListener('change', e=>{ deptFilter=e.target.value; renderGrid(); });
+document.getElementById('resetBtn').addEventListener('click', ()=>{
+  activeFilter=null; searchTerm=''; deptFilter='';
+  document.getElementById('search').value=''; document.getElementById('deptFilter').value='';
+  renderAll();
+});
+
+document.getElementById('addBtn').addEventListener('click', ()=>{ document.getElementById('addForm').classList.toggle('open'); });
+document.getElementById('cancelNewBtn').addEventListener('click', ()=>{ document.getElementById('addForm').classList.remove('open'); });
+document.getElementById('saveNewBtn').addEventListener('click', ()=>{
+  const form = document.getElementById('addForm');
+  const name = form.querySelector('[name=name]').value.trim();
+  if(!name){ alert('الرجاء إدخال اسم الموظف'); return; }
+  const newId = DATA.length ? Math.max(...DATA.map(r=>r.id))+1 : 1;
+  DATA.push({
+    id:newId, name,
+    department: form.querySelector('[name=department]').value.trim(),
+    position: form.querySelector('[name=position]').value.trim(),
+    kpi_target: +form.querySelector('[name=kpi_target]').value || 100,
+    kpi_actual: +form.querySelector('[name=kpi_actual]').value || 0,
+    score: 0, manual_rating: null,
+    last_review: form.querySelector('[name=last_review]').value,
+    comment: ''
+  });
+  form.querySelectorAll('input').forEach(i=>{ if(i.type!=='date') i.value=''; });
+  form.classList.remove('open');
+  markDirty();
+  renderAll();
+});
+
+document.getElementById('exportHtmlBtn').addEventListener('click', ()=>{
+  let html = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+  html = html.replace(/\/\*__DATA_START__\*\/let DATA = .*?;\/\*__DATA_END__\*\//s,
+    '/*__DATA_START__*/let DATA = ' + JSON.stringify(DATA) + ';/*__DATA_END__*/');
+  const blob = new Blob([html], {type:'text/html'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  const stamp = new Date().toISOString().slice(0,10);
+  a.href = url; a.download = 'performiq_' + stamp + '.html';
+  a.click();
+  markSaved();
+  URL.revokeObjectURL(url);
+});
+
+renderAll();
+</script>
+</body>
+</html>

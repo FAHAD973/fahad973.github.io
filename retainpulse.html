@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>RetainPulse — رادار مخاطر تسرّب الموظفين</title>
+<style>
+:root{
+  --bg: #1B1712;
+  --panel: #241E17;
+  --panel2: #2E271D;
+  --line: #3A3226;
+  --cream: #F5EFE6;
+  --muted: #A69C8C;
+  --coral: #FF6B4A;
+  --amber: #FFB84D;
+  --green: #6FCF97;
+  --coral-soft: #4A2A22;
+  --amber-soft: #4A3A22;
+  --green-soft: #22402E;
+}
+*{box-sizing:border-box;}
+body{ margin:0; background:var(--bg); color:var(--cream); font-family:'Segoe UI',Tahoma,Arial,sans-serif; min-height:100vh; }
+.wrap{ max-width:1220px; margin:0 auto; padding:32px 22px 50px; }
+
+header{ display:flex; justify-content:space-between; align-items:center; gap:20px; margin-bottom:26px; flex-wrap:wrap; }
+.brand{ display:flex; align-items:center; gap:14px; }
+.brand .logo{ width:48px; height:48px; border-radius:12px; background:linear-gradient(135deg,var(--coral),var(--amber)); display:flex; align-items:center; justify-content:center; color:#1B1712; font-weight:900; font-size:20px; }
+.brand h1{ margin:0; font-size:22px; font-weight:800; color:var(--cream); }
+.brand .sub{ color:var(--muted); font-size:12px; margin-top:2px; }
+.scan{ font-size:12px; color:var(--muted); text-align:left; direction:ltr; }
+
+.big-stat{ background:var(--panel); border-radius:18px; padding:24px 28px; margin-bottom:22px; display:flex; align-items:center; gap:28px; flex-wrap:wrap; border:1px solid var(--line);}
+.big-stat .num{ font-size:44px; font-weight:900; color:var(--coral); }
+.big-stat .lbl{ font-size:13px; color:var(--muted); margin-top:2px; }
+.big-stat .divider{ width:1px; height:50px; background:var(--line); }
+.mini-stat .num{ font-size:26px; font-weight:800; }
+.mini-stat .lbl{ font-size:11px; color:var(--muted); }
+
+.tier-row{ display:grid; grid-template-columns:repeat(4,1fr); gap:14px; margin-bottom:22px; }
+@media(max-width:900px){ .tier-row{ grid-template-columns:repeat(2,1fr);} }
+.tier-card{ border-radius:14px; padding:16px 18px; cursor:pointer; border:2px solid transparent; transition:.15s; }
+.tier-card:hover{ transform:translateY(-2px); }
+.tier-card.active{ border-color:currentColor; }
+.tier-card .n{ font-size:24px; font-weight:800; }
+.tier-card .l{ font-size:11px; margin-top:4px; opacity:.85; }
+.tier-card.high{ background:var(--coral-soft); color:var(--coral); }
+.tier-card.medium{ background:var(--amber-soft); color:var(--amber); }
+.tier-card.low{ background:var(--green-soft); color:var(--green); }
+.tier-card.all{ background:var(--panel2); color:var(--cream); }
+
+.controls{ display:flex; gap:10px; margin-bottom:16px; flex-wrap:wrap; align-items:center; }
+.search, .selectf{ background:var(--panel2); border:1px solid var(--line); border-radius:10px; padding:10px 14px; color:var(--cream); font-size:13px; }
+.search{ flex:1; min-width:200px; }
+.search::placeholder{ color:var(--muted); }
+.search:focus, .selectf:focus{ outline:none; border-color:var(--coral); }
+.btn{ background:var(--coral); color:#1B1712; border:none; border-radius:10px; padding:10px 18px; cursor:pointer; font-size:13px; font-weight:800; }
+.btn:hover{ background:#ff7f5e; }
+.btn.ghost{ background:transparent; color:var(--cream); border:1px solid var(--line); }
+.btn.ghost:hover{ border-color:var(--coral); color:var(--coral); }
+
+.add-form{ display:none; background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:18px 20px; margin-bottom:18px; gap:10px; flex-wrap:wrap; }
+.add-form.open{ display:flex; }
+.add-form input{ padding:9px 12px; border:1px solid var(--line); border-radius:8px; font-size:13px; background:var(--panel2); color:var(--cream); }
+.add-form input[name=name]{ flex:1.5; min-width:180px; }
+
+.count-line{ color:var(--muted); font-size:12px; margin-bottom:12px; }
+
+.leaderboard{ display:flex; flex-direction:column; gap:10px; }
+.emp-row{ background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:14px 18px; display:flex; align-items:center; gap:16px; flex-wrap:wrap; }
+.rank{ font-family:'Courier New',monospace; font-size:12px; color:var(--muted); width:24px; flex-shrink:0; }
+.emp-info{ min-width:170px; }
+.emp-info .name{ font-weight:800; font-size:14px; }
+.emp-info .meta{ font-size:11px; color:var(--muted); }
+.risk-bar-wrap{ flex:1; min-width:160px; }
+.risk-bar-track{ height:10px; background:var(--panel2); border-radius:6px; overflow:hidden; }
+.risk-bar-fill{ height:100%; border-radius:6px; }
+.risk-num{ font-family:'Courier New',monospace; font-weight:800; font-size:13px; margin-top:4px; }
+.tier-pill{ font-size:11px; padding:4px 12px; border-radius:20px; font-weight:800; }
+.detail-line{ font-size:11px; color:var(--muted); min-width:150px; }
+.comment-inline{ font-size:11px; color:var(--amber); flex-basis:100%; padding:6px 8px; background:var(--panel2); border-radius:8px; cursor:text; margin-top:4px; }
+.risk-select{ font-size:11px; padding:4px 8px; border-radius:8px; border:1px solid var(--line); background:var(--panel2); color:var(--cream); }
+.del-btn{ background:none; border:none; color:var(--coral); cursor:pointer; font-size:14px; }
+
+.signature{ margin-top:34px; padding-top:18px; border-top:1px solid var(--line); text-align:center; font-size:12px; color:var(--amber); font-weight:700; }
+footer.note{ margin-top:8px; color:var(--muted); font-size:11px; text-align:center; }
+</style>
+<style>
+#exportHtmlBtn,#unsavedBadge{display:none!important}
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+</style>
+<script>
+(function(){
+  window.alert=function(m){var d=document.createElement('div');d.textContent=m;
+    d.style.cssText='position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#2f4a3a;color:#fff;padding:10px 18px;border-radius:8px;z-index:99999;font:14px system-ui,sans-serif;max-width:90%;text-align:center';
+    document.body.appendChild(d);setTimeout(function(){d.remove()},2600)};
+  window.armDel=function(b){
+    if(b.dataset.armed){return true}
+    var o=b.textContent;b.dataset.armed='1';b.textContent='تأكيد؟';
+    setTimeout(function(){b.textContent=o;delete b.dataset.armed},3000);return false};
+})();
+</script>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="brand">
+      <div class="logo">⚑</div>
+      <div>
+        <h1>RetainPulse</h1>
+        <div class="sub">رادار مخاطر تسرّب الموظفين — بيانات تجريبية</div>
+      </div>
+    </div>
+    <div class="scan">اليوم: <b style="color:var(--cream)">2026-08-01</b> · عدد الموظفين: <b id="totalCount" style="color:var(--cream)">0</b></div>
+  </header>
+
+  <div class="big-stat">
+    <div>
+      <div class="num" id="avgRisk">0</div>
+      <div class="lbl">متوسط درجة مخاطر التسرّب (من 100)</div>
+    </div>
+    <div class="divider"></div>
+    <div class="mini-stat"><div class="num" id="highCountBig" style="color:var(--coral)">0</div><div class="lbl">موظف بخطر مرتفع</div></div>
+    <div class="divider"></div>
+    <div class="mini-stat"><div class="num" id="lowEngageCount" style="color:var(--amber)">0</div><div class="lbl">مؤشر تفاعل منخفض (≤4/10)</div></div>
+  </div>
+
+  <div class="tier-row" id="tierCards"></div>
+
+  <div class="controls">
+    <input class="search" id="search" placeholder="ابحث باسم الموظف أو القسم...">
+    <select class="selectf" id="deptFilter"><option value="">كل الأقسام</option></select>
+    <button class="btn" id="addBtn">+ إضافة موظف</button>
+    <button class="btn ghost" id="exportHtmlBtn">⭳ تنزيل نسخة محدّثة</button>
+    <button class="btn ghost" id="resetBtn">إعادة تعيين</button>
+  </div>
+
+  <div class="add-form" id="addForm">
+    <input type="text" name="name" placeholder="اسم الموظف *">
+    <input type="text" name="department" placeholder="القسم">
+    <input type="number" name="tenure_months" placeholder="مدة الخدمة (بالأشهر)" value="12">
+    <input type="number" name="engagement" placeholder="مؤشر التفاعل (1-10)" value="7" min="1" max="10">
+    <input type="number" name="months_since_promo" placeholder="أشهر منذ آخر ترقية" value="6">
+    <button class="btn" id="saveNewBtn">حفظ</button>
+    <button class="btn ghost" id="cancelNewBtn">إلغاء</button>
+  </div>
+
+  <div class="count-line" id="countLine"></div>
+
+  <div class="leaderboard" id="leaderboard"></div>
+
+  <div class="signature">صمّمه: فهد الجهني © 2026 — Fahad Aljohani</div>
+  <footer class="note">درجة الخطر تُحسب تلقائيًا من مدة الخدمة، مؤشر التفاعل، والوقت منذ آخر ترقية — لأغراض العرض التوضيحي فقط.</footer>
+
+</div>
+
+<script>
+/*__DATA_START__*/let DATA = [{"id": 1, "name": "سارة العتيبي", "department": "خدمة العملاء", "tenure_months": 30, "engagement": 8, "months_since_promo": 36, "manual_risk": null, "comment": ""}, {"id": 2, "name": "محمد القحطاني", "department": "التسويق", "tenure_months": 36, "engagement": 9, "months_since_promo": 14, "manual_risk": null, "comment": ""}, {"id": 3, "name": "نورة الدوسري", "department": "العمليات", "tenure_months": 36, "engagement": 7, "months_since_promo": 50, "manual_risk": null, "comment": ""}, {"id": 4, "name": "خالد الحربي", "department": "تقنية المعلومات", "tenure_months": 6, "engagement": 3, "months_since_promo": 36, "manual_risk": null, "comment": ""}, {"id": 5, "name": "ريم الشهري", "department": "العمليات", "tenure_months": 6, "engagement": 3, "months_since_promo": 42, "manual_risk": null, "comment": ""}, {"id": 6, "name": "عبدالله المطيري", "department": "خدمة العملاء", "tenure_months": 72, "engagement": 2, "months_since_promo": 50, "manual_risk": null, "comment": ""}, {"id": 7, "name": "فهد الغامدي", "department": "الموارد البشرية", "tenure_months": 30, "engagement": 9, "months_since_promo": 10, "manual_risk": null, "comment": ""}, {"id": 8, "name": "لمى العنزي", "department": "المبيعات", "tenure_months": 2, "engagement": 8, "months_since_promo": 6, "manual_risk": null, "comment": ""}, {"id": 9, "name": "تركي السبيعي", "department": "الموارد البشرية", "tenure_months": 2, "engagement": 5, "months_since_promo": 14, "manual_risk": null, "comment": ""}, {"id": 10, "name": "هند الزهراني", "department": "خدمة العملاء", "tenure_months": 2, "engagement": 7, "months_since_promo": 24, "manual_risk": null, "comment": ""}, {"id": 11, "name": "ماجد العسيري", "department": "التسويق", "tenure_months": 48, "engagement": 5, "months_since_promo": 42, "manual_risk": null, "comment": ""}, {"id": 12, "name": "دانة القرني", "department": "المبيعات", "tenure_months": 60, "engagement": 5, "months_since_promo": 36, "manual_risk": null, "comment": ""}, {"id": 13, "name": "بندر الشمري", "department": "المالية", "tenure_months": 60, "engagement": 3, "months_since_promo": 36, "manual_risk": null, "comment": ""}, {"id": 14, "name": "أمل الرشيدي", "department": "العمليات", "tenure_months": 12, "engagement": 7, "months_since_promo": 42, "manual_risk": null, "comment": ""}, {"id": 15, "name": "سلطان البقمي", "department": "العمليات", "tenure_months": 4, "engagement": 5, "months_since_promo": 24, "manual_risk": null, "comment": ""}, {"id": 16, "name": "جواهر العصيمي", "department": "المبيعات", "tenure_months": 9, "engagement": 8, "months_since_promo": 18, "manual_risk": null, "comment": ""}, {"id": 17, "name": "نايف الدعيمي", "department": "خدمة العملاء", "tenure_months": 4, "engagement": 9, "months_since_promo": 6, "manual_risk": null, "comment": ""}, {"id": 18, "name": "شهد الحارثي", "department": "المبيعات", "tenure_months": 4, "engagement": 5, "months_since_promo": 30, "manual_risk": null, "comment": ""}];/*__DATA_END__*/
+
+const TIER_META = {
+  'مرتفع': { color:'var(--coral)', hex:'#FF6B4A', min:70 },
+  'متوسط': { color:'var(--amber)', hex:'#FFB84D', min:40 },
+  'منخفض': { color:'var(--green)', hex:'#6FCF97', min:0 },
+};
+const TIER_ORDER = ['مرتفع','متوسط','منخفض'];
+
+let activeTier = null;
+let deptFilter = '';
+let searchTerm = '';
+
+function riskScore(r){
+  let s = 100 - r.engagement*10;
+  if(r.months_since_promo>24) s += 15;
+  if(r.tenure_months<6) s += 10;
+  if(r.tenure_months>60 && r.months_since_promo>36) s += 10;
+  return Math.max(0, Math.min(100, Math.round(s)));
+}
+function tierOf(r){
+  if(r.manual_risk) return r.manual_risk;
+  const s = riskScore(r);
+  if(s>=70) return 'مرتفع';
+  if(s>=40) return 'متوسط';
+  return 'منخفض';
+}
+
+function counts(){
+  const c = {}; TIER_ORDER.forEach(k=>c[k]=0);
+  DATA.forEach(r=> c[tierOf(r)]++ );
+  return c;
+}
+function avgRisk(){
+  if(!DATA.length) return 0;
+  return Math.round(DATA.reduce((s,r)=>s+riskScore(r),0)/DATA.length);
+}
+
+function populateDeptFilter(){
+  const sel = document.getElementById('deptFilter');
+  const cur = sel.value;
+  const depts = [...new Set(DATA.map(r=>r.department).filter(Boolean))].sort();
+  sel.innerHTML = '<option value="">كل الأقسام</option>' + depts.map(d=>`<option value="${d}">${d}</option>`).join('');
+  sel.value = cur;
+}
+
+function renderBigStat(){
+  document.getElementById('totalCount').textContent = DATA.length;
+  document.getElementById('avgRisk').textContent = avgRisk();
+  const c = counts();
+  document.getElementById('highCountBig').textContent = c['مرتفع'];
+  document.getElementById('lowEngageCount').textContent = DATA.filter(r=>r.engagement<=4).length;
+}
+
+function renderTierCards(){
+  const c = counts();
+  const el = document.getElementById('tierCards');
+  el.innerHTML = '';
+  const all = document.createElement('div');
+  all.className = 'tier-card all' + (activeTier===null?' active':'');
+  all.innerHTML = `<div class="n">${DATA.length}</div><div class="l">الإجمالي</div>`;
+  all.onclick = ()=>{ activeTier=null; renderAll(); };
+  el.appendChild(all);
+  TIER_ORDER.forEach(k=>{
+    const cls = k==='مرتفع'?'high':k==='متوسط'?'medium':'low';
+    const div = document.createElement('div');
+    div.className = 'tier-card '+cls+(activeTier===k?' active':'');
+    div.innerHTML = `<div class="n">${c[k]}</div><div class="l">خطر ${k}</div>`;
+    div.onclick = ()=>{ activeTier = (activeTier===k?null:k); renderAll(); };
+    el.appendChild(div);
+  });
+}
+
+function matchesSearch(r, term){
+  if(!term) return true;
+  return (r.name+' '+r.department).toLowerCase().includes(term.toLowerCase());
+}
+function escapeHtml(s){
+  if(!s) return '';
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+function renderLeaderboard(){
+  const board = document.getElementById('leaderboard');
+  board.innerHTML = '';
+  let rows = DATA.map(r=>({r, tier: tierOf(r), sc: riskScore(r)}));
+  rows.sort((a,b)=>b.sc-a.sc);
+  if(activeTier) rows = rows.filter(x=>x.tier===activeTier);
+  if(deptFilter) rows = rows.filter(x=>x.r.department===deptFilter);
+  if(searchTerm) rows = rows.filter(x=>matchesSearch(x.r, searchTerm));
+
+  document.getElementById('countLine').textContent = `عرض ${rows.length} من ${DATA.length} موظف — مرتّبين حسب درجة الخطر`;
+
+  rows.forEach(({r, tier, sc}, i)=>{
+    const meta = TIER_META[tier];
+    const row = document.createElement('div');
+    row.className = 'emp-row';
+    const tierOptions = TIER_ORDER.map(k=>`<option value="${k}" ${tier===k?'selected':''}>${k}</option>`).join('');
+    row.innerHTML = `
+      <div class="rank">#${i+1}</div>
+      <div class="emp-info">
+        <div class="name">${escapeHtml(r.name)}</div>
+        <div class="meta">${escapeHtml(r.department)}</div>
+      </div>
+      <div class="risk-bar-wrap">
+        <div class="risk-bar-track"><div class="risk-bar-fill" style="width:${sc}%; background:${meta.hex}"></div></div>
+        <div class="risk-num" style="color:${meta.hex}">${sc}/100</div>
+      </div>
+      <div class="detail-line">خدمة: ${r.tenure_months} شهر · تفاعل: ${r.engagement}/10 · آخر ترقية: منذ ${r.months_since_promo} شهر</div>
+      <select class="risk-select" data-id="${r.id}">${tierOptions}</select>
+      <button class="del-btn" data-id="${r.id}" title="حذف">✕</button>
+      <div class="comment-inline" contenteditable="true" data-id="${r.id}" data-placeholder="ملاحظة...">${escapeHtml(r.comment)}</div>
+    `;
+    board.appendChild(row);
+  });
+
+  board.querySelectorAll('.risk-select').forEach(sel=>{
+    sel.addEventListener('change', e=>{
+      const id = +e.target.dataset.id;
+      DATA.find(x=>x.id===id).manual_risk = e.target.value;
+      renderAll();
+    });
+  });
+  board.querySelectorAll('.comment-inline').forEach(cell=>{
+    cell.addEventListener('blur', e=>{
+      const id = +e.target.dataset.id;
+      DATA.find(x=>x.id===id).comment = e.target.textContent.trim();
+    });
+  });
+  board.querySelectorAll('.del-btn').forEach(btn=>{
+    btn.addEventListener('click', e=>{
+      const id = +e.target.dataset.id;
+      if(armDel(e.target)){
+        DATA = DATA.filter(x=>x.id!==id);
+        renderAll();
+      }
+    });
+  });
+}
+
+function renderAll(){
+  populateDeptFilter();
+  renderBigStat();
+  renderTierCards();
+  renderLeaderboard();
+}
+
+document.getElementById('search').addEventListener('input', e=>{ searchTerm=e.target.value; renderLeaderboard(); });
+document.getElementById('deptFilter').addEventListener('change', e=>{ deptFilter=e.target.value; renderLeaderboard(); });
+document.getElementById('resetBtn').addEventListener('click', ()=>{
+  activeTier=null; searchTerm=''; deptFilter='';
+  document.getElementById('search').value=''; document.getElementById('deptFilter').value='';
+  renderAll();
+});
+
+document.getElementById('addBtn').addEventListener('click', ()=>{ document.getElementById('addForm').classList.toggle('open'); });
+document.getElementById('cancelNewBtn').addEventListener('click', ()=>{ document.getElementById('addForm').classList.remove('open'); });
+document.getElementById('saveNewBtn').addEventListener('click', ()=>{
+  const form = document.getElementById('addForm');
+  const name = form.querySelector('[name=name]').value.trim();
+  if(!name){ alert('الرجاء إدخال اسم الموظف'); return; }
+  const newId = DATA.length ? Math.max(...DATA.map(r=>r.id))+1 : 1;
+  DATA.push({
+    id:newId, name,
+    department: form.querySelector('[name=department]').value.trim(),
+    tenure_months: +form.querySelector('[name=tenure_months]').value || 0,
+    engagement: +form.querySelector('[name=engagement]').value || 5,
+    months_since_promo: +form.querySelector('[name=months_since_promo]').value || 0,
+    manual_risk: null, comment: ''
+  });
+  form.querySelectorAll('input').forEach(i=>i.value='');
+  form.classList.remove('open');
+  renderAll();
+});
+
+document.getElementById('exportHtmlBtn').addEventListener('click', ()=>{
+  let html = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+  html = html.replace(/\/\*__DATA_START__\*\/let DATA = .*?;\/\*__DATA_END__\*\//s,
+    '/*__DATA_START__*/let DATA = ' + JSON.stringify(DATA) + ';/*__DATA_END__*/');
+  const blob = new Blob([html], {type:'text/html'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  const stamp = new Date().toISOString().slice(0,10);
+  a.href = url; a.download = 'retainpulse_' + stamp + '.html';
+  a.click();
+  URL.revokeObjectURL(url);
+});
+
+renderAll();
+</script>
+</body>
+</html>
